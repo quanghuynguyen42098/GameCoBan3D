@@ -5,7 +5,7 @@ public class CursorController : MonoBehaviour
 {
     [Header("Keys")]
     public KeyCode showCursorKey = KeyCode.LeftAlt;
-    public KeyCode shiftLockKey = KeyCode.LeftShift;
+    public KeyCode shiftLockKey = KeyCode.LeftControl;
     public KeyCode swapShoulderKey = KeyCode.Z;
 
     [Header("Settings")]
@@ -23,7 +23,6 @@ public class CursorController : MonoBehaviour
     private bool _cursorVisible = false;
     private bool _shiftLock = false;
     private bool _rightShoulder = true;
-
     private float _originalRightOffset;
 
     void Start()
@@ -32,29 +31,20 @@ public class CursorController : MonoBehaviour
         _camera = FindObjectOfType<vThirdPersonCamera>();
         _input = FindObjectOfType<vThirdPersonInput>();
 
-        if (_player != null)
-            _rb = _player.GetComponent<Rigidbody>();
+        if (_player != null) _rb = _player.GetComponent<Rigidbody>();
 
-        // Lưu offset gốc (float)
-        if (_camera != null)
-            _originalRightOffset = _camera.rightOffset;
+        if (_camera != null) _originalRightOffset = _camera.rightOffset;
 
         SetCursorState(false);
     }
 
     void Update()
     {
-        // ALT → bật/tắt cursor (UI mode)
-        if (DetectAltDown())
-            SetCursorState(!_cursorVisible);
+        if (DetectAltDown()) SetCursorState(!_cursorVisible);
 
-        // SHIFT → toggle Shift Lock
-        if (Input.GetKeyDown(shiftLockKey))
-            _shiftLock = !_shiftLock;
+        if (Input.GetKeyDown(shiftLockKey)) _shiftLock = !_shiftLock;
 
-        // Z → đổi vai camera
-        if (Input.GetKeyDown(swapShoulderKey))
-            _rightShoulder = !_rightShoulder;
+        if (Input.GetKeyDown(swapShoulderKey)) _rightShoulder = !_rightShoulder;
 
         UpdateStrafeState();
         HandleShiftLockRotation();
@@ -69,15 +59,11 @@ public class CursorController : MonoBehaviour
     private void SetCursorState(bool visible)
     {
         _cursorVisible = visible;
-
         Cursor.visible = visible;
         Cursor.lockState = visible ? CursorLockMode.None : CursorLockMode.Locked;
 
-        if (_camera != null)
-            _camera.enabled = !visible;
-
-        if (_input != null)
-            _input.enabled = !visible;
+        if (_camera != null) _camera.enabled = !visible;
+        if (_input != null) _input.enabled = !visible;
 
         if (_rb != null)
         {
@@ -85,15 +71,12 @@ public class CursorController : MonoBehaviour
             _rb.angularVelocity = Vector3.zero;
         }
 
-        if (_player != null)
-            _player.input = Vector2.zero;
+        if (_player != null) _player.input = Vector2.zero;
     }
 
-    // ✅ Fix kẹt strafe
     private void UpdateStrafeState()
     {
         if (_player == null) return;
-
         bool shouldStrafe = _shiftLock && !_cursorVisible;
         _player.isStrafing = shouldStrafe;
     }
@@ -105,11 +88,9 @@ public class CursorController : MonoBehaviour
 
         Vector3 forward = _camera.transform.forward;
         forward.y = 0f;
-
         if (forward.sqrMagnitude < 0.01f) return;
 
         Quaternion targetRotation = Quaternion.LookRotation(forward);
-
         _player.transform.rotation = Quaternion.Slerp(
             _player.transform.rotation,
             targetRotation,
@@ -117,12 +98,11 @@ public class CursorController : MonoBehaviour
         );
     }
 
-    // 🎯 Shoulder Camera (FIX dùng float)
     private void HandleShoulderCamera()
     {
         if (_camera == null) return;
 
-        float targetOffset = _originalRightOffset;
+        float targetOffset;
 
         if (_shiftLock && !_cursorVisible)
         {
@@ -131,7 +111,7 @@ public class CursorController : MonoBehaviour
         }
         else
         {
-            targetOffset = 0f; // về giữa
+            targetOffset = 0f;
         }
 
         _camera.rightOffset = Mathf.Lerp(
@@ -155,8 +135,6 @@ public class CursorController : MonoBehaviour
     {
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
-
-        if (_input != null)
-            _input.enabled = true;
+        if (_input != null) _input.enabled = true;
     }
 }
