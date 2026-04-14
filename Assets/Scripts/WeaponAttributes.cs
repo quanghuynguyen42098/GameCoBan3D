@@ -49,6 +49,7 @@ public class WeaponAttributes : MonoBehaviour
 
         if (other.CompareTag("Enemy"))
         {
+            Debug.Log("Player chem enemy");
             atm.DealDamage(other.gameObject);
             slashEffect.Play();
         }
